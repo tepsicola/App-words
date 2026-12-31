@@ -15,7 +15,7 @@ function merge(d,old){
 async function load(){try{const r=indexedDB.open('sityvebi',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');db=await req(r);const get=k=>req(db.transaction('s').objectStore('s').get(k));const d=await get('data');if(d)data=d;else{const old=await get('cards');if(old){merge(data,old);persist()}}}catch(e){canSave=false;say('შენახვა ვერ ხერხდება.')}draw()}
 function persist(){if(!canSave)return;try{const t=db.transaction('s','readwrite');t.objectStore('s').put(data,'data');t.onerror=t.onabort=()=>say('ვერ შეინახა.')}catch(e){say('ვერ შეინახა.')}}
 function sound(src){if(audio)audio.pause();if(!src)return;audio=new Audio(src);audio.play().catch(()=>say('ხმა ვერ დაუკრა.'))}
-function pic(o){const d=el('div',null,'pic');if(o.img){const i=el('img');i.src=o.img;i.alt='';d.append(i)}else d.innerHTML=ICONS[o.icon]||ICONS.folder;return d}
+function pic(o){const d=el('div',null,'pic');if(o.img||o.pic){const i=el('img');i.src=o.img||o.pic;i.alt='';d.append(i)}else d.innerHTML=ICONS[o.icon]||ICONS.folder;return d}
 function tile(o,cls){const b=el('button',null,'tile '+(cls||''));b.append(pic(o),el('span',o.word||o.name));return b}
 function show(c){const t=tile(c);$('big').replaceChildren(t);$('big').hidden=false;sound(c.audio);say(c.audio?'':'ხმა ჯერ არ არის ჩაწერილი.');clearTimeout(timer);timer=setTimeout(()=>$('big').hidden=true,2000)}
 $('big').onclick=()=>$('big').hidden=true;
@@ -26,7 +26,7 @@ function button(text,f){const b=el('button',text);b.onclick=f;$('bar').append(b)
 function draw(){
  const folder=data.folders.find(f=>f.id===here);
  $('title').textContent=game?'სად არის?':folder?folder.name:'ჩემი სიტყვები';
- $('back').hidden=!here&&!game&&!editing;$('burger').hidden=!!game;$('needs').hidden=!!game;$('bar').replaceChildren();
+ $('back').hidden=!here&&!game&&!editing;$('burger').hidden=!!game;$('needs').hidden=!!game||!!here;$('bar').replaceChildren();
  $('needs').replaceChildren(...data.cards.filter(c=>c.folder==='needs').slice(0,5).map(c=>{const b=tile(c);b.onclick=()=>show(c);return b}));
  if(game)return drawGame();
  $('grid').replaceChildren(...list().map(o=>{if(here){const t=tile(o);t.onclick=()=>editing?form(o,false):show(o);return wrap(t,o,data.cards,false)}
@@ -66,7 +66,16 @@ $('save').onclick=()=>{if(recording())return $('note').textContent='ჯერ �
 $('del').onclick=()=>{if(!armed){armed=true;$('del').textContent=isFolder?'წაიშლება ბარათებიც. დააჭირეთ ისევ':'დააჭირეთ ისევ წასაშლელად';return}if(isFolder){data.folders=data.folders.filter(f=>f!==cur.o);data.cards=data.cards.filter(c=>c.folder!==cur.o.id)}else data.cards=data.cards.filter(c=>c!==cur.o);persist();draw();$('dlg').close()};
 $('exp').onclick=async()=>{const f=new File([JSON.stringify(data)],'sityvebi-asli.json',{type:'application/json'});try{if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f]});else{const l=el('a');l.href=URL.createObjectURL(f);l.download=f.name;l.click()}}catch(x){}};
 $('impb').onclick=()=>$('imp').click();
-$('imp').onchange=async e=>{try{const v=JSON.parse(await e.target.files[0].text()),ok=s=>!s||String(s).startsWith('data:'),cards=Array.isArray(v)?v:v.cards;if(!cards.every(c=>c.id&&c.word&&ok(c.img)&&ok(c.audio)))throw 0;if(!Array.isArray(v)){if(!v.folders.every(f=>f.id&&f.name&&ok(f.img)))throw 0;for(const f of v.folders){const i=data.folders.findIndex(a=>a.id===f.id);if(i<0)data.folders.push(f);else data.folders[i]=f}for(const c of cards){const i=data.cards.findIndex(a=>a.id===c.id);if(i<0)data.cards.push(c);else data.cards[i]=c}}else merge(data,cards);persist();draw();say('აღდგენილია.')}catch(x){say('ეს ფაილი ასლი არ არის.')}e.target.value='';$('menu').close()};
-draw();load();
+$('imp').onchange=async e=>{try{const v=JSON.parse(await e.target.files[0].text()),ok=s=>!s||String(s).startsWith('data:'),cards=Array.isArray(v)?v:v.cards;if(!cards.every(c=>c.id&&c.word&&ok(c.img)&&ok(c.pic)&&ok(c.audio)))throw 0;if(!Array.isArray(v)){if(!v.folders.every(f=>f.id&&f.name&&ok(f.img)&&ok(f.pic)))throw 0;for(const f of v.folders){const i=data.folders.findIndex(a=>a.id===f.id);if(i<0)data.folders.push(f);else data.folders[i]=f}for(const c of cards){const i=data.cards.findIndex(a=>a.id===c.id);if(i<0)data.cards.push(c);else data.cards[i]=c}}else merge(data,cards);persist();draw();say('აღდგენილია.')}catch(x){say('ეს ფაილი ასლი არ არის.')}e.target.value='';$('menu').close()};
+draw();load().then(pictures);
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+const Q={'მინდა':'want','კიდევ':'more','არა':'no','ტუალეტი':'toilet','დამეხმარე':'help','კი':'yes','წყალი':'water','საჭმელი':'food','მტკივა':'pain','დედა':'mother','ბებია':'grandmother','მამა':'father','ბაბუა':'grandfather','ბავშვი':'child','ძროხა':'cow','ძაღლი':'dog','კატა':'cat','ცხენი':'horse','ღორი':'pig','ცხვარი':'sheep','იხვი':'duck','ქათამი':'hen','პური':'bread','რძე':'milk','კვერცხი':'egg','ყველი':'cheese','წვნიანი':'soup','ვაშლი':'apple','ბანანი':'banana','ყურძენი':'grapes','საზამთრო':'watermelon','მსხალი':'pear','ბალი':'cherry','ფორთოხალი':'orange','მაისური':'t-shirt','შარვალი':'trousers','ფეხსაცმელი':'shoes','წინდა':'socks','კაბა':'dress','სახლი':'house','საწოლი':'bed','სკამი':'chair','მაგიდა':'table','კარი':'door','ტელევიზორი':'television','საჭიროებები':'help','ოჯახი':'family','ცხოველები':'animals','ხილი':'fruit','ტანსაცმელი':'clothes'};
+async function pictures(){
+ const todo=[...data.folders,...data.cards].filter(o=>!o.img&&!o.pic&&Q[o.word||o.name]);let done=0,failed=0;
+ for(const o of todo){const name=o.word||o.name;say('სურათები იტვირთება… '+(++done)+'/'+todo.length);
+  try{const r=await fetch('https://api.arasaac.org/api/pictograms/en/bestsearch/'+encodeURIComponent(Q[name]));if(!r.ok)throw 0;const id=(await r.json())[0]._id;
+   const p=await fetch('https://static.arasaac.org/pictograms/'+id+'/'+id+'_500.png');if(!p.ok)throw 0;const u=await url(await p.blob());
+   for(const x of [...data.folders,...data.cards])if((x.word||x.name)===name&&!x.pic)x.pic=u;persist();draw()}catch(e){failed++;if(failed>3)break}}
+ if(todo.length)say(failed?'ზოგი სურათი ვერ ჩაიტვირთა. შეამოწმეთ ინტერნეტი და თავიდან გახსენით აპი.':'სურათები შენახულია.');
+}
