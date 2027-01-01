@@ -1,1 +1,1 @@
-{"name": "ჩემი სიტყვები", "short_name": "სიტყვები", "start_url": "./", "display": "standalone", "background_color": "#eef4f7", "icons": [{"src": "icon.png", "sizes": "512x512", "type": "image/png"}]}
+{"name": "ჩემი სიტყვები", "short_name": "სიტყვები", "start_url": "./", "display": "standalone", "icons": [{"src": "icon-words.png", "sizes": "512x512", "type": "image/png"}]}

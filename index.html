@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ka"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-words.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>ჩემი სიტყვები</title>
 <style>
@@ -27,20 +27,28 @@ header{display:flex;gap:8px;align-items:center}header h1{flex:1;margin:0;font-si
 dialog{background:var(--card);color:var(--ink);border:3px solid var(--ink);border-radius:20px;width:min(420px,94vw)}
 dialog>*{display:block;width:100%;margin:8px 0}
 [hidden]{display:none!important}
+#grid.home{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));min-height:65vh;align-content:center}
+#grid.full{height:calc(100vh - 220px);gap:10px}#grid.full .tile,#grid.one .tile{height:100%;min-height:0}#grid.full .pic,#grid.one .pic{flex:1;height:auto;min-height:0}
+#grid.full .pic svg,#grid.full .pic img,#grid.one .pic img{height:100%;min-height:0}
+#grid.one{display:block;height:60vh}
+.tile.tap{transform:scale(1.1);transition:transform .15s;position:relative;z-index:1}
+.tile:disabled{pointer-events:none}
+#over{position:fixed;inset:0;background:var(--sun);color:#173042;display:flex;align-items:center;justify-content:center;font-size:12vw;font-weight:900;z-index:5}
+#choices{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}#choices img{width:100%;aspect-ratio:1;object-fit:cover}
 </style></head><body>
 <header><button id="back" aria-label="უკან">←</button><h1 id="title"></h1><button id="burger" aria-label="მენიუ, გეჭიროთ 2 წამი">☰</button></header>
 <p id="msg" role="status"></p>
-<div id="needs"></div>
 <div id="grid"></div>
 <div class="bar" id="bar"></div>
-<div id="big" hidden></div>
-<dialog id="menu"><button id="medit"></button><button id="exp">ასლის შენახვა</button><button id="impb">ასლის აღდგენა</button><input type="file" id="imp" accept=".json,application/json" hidden><small>სურათები: ARASAAC (Sergio Palao, არაგონის მთავრობა), CC BY-NC-SA. აიკონები: Phosphor (MIT), game-icons.net (CC BY 3.0), Font Awesome (CC BY 4.0)</small><button id="mclose">დახურვა</button></dialog>
+<div id="over" hidden></div>
+<dialog id="menu"><button id="medit">რედაქტირება</button><button id="count"></button><button id="praise"></button><button id="exp">ასლის შენახვა</button><button id="impb">ასლის აღდგენა</button><input type="file" id="imp" accept=".json,application/json" hidden><small>ფოტოები: Wikipedia / Wikimedia Commons. ნახატები: ARASAAC (Sergio Palao), CC BY-NC-SA. აიკონები: Phosphor (MIT), game-icons.net და Font Awesome (CC BY)</small><button id="mclose">დახურვა</button></dialog>
 <dialog id="dlg">
 <input id="word" placeholder="სახელი">
 <select id="where"></select>
 <label>ფოტო <input type="file" id="photo" accept="image/*"></label>
 <button id="rec">ხმის ჩაწერა</button>
 <label id="alabel">ან აუდიო ფაილი <input type="file" id="afile" accept="audio/*"></label>
+<button id="other">სხვა ფოტო</button><div id="choices"></div>
 <button id="play">მოსმენა</button>
 <p id="note"></p>
 <button id="save">შენახვა</button><button id="del">წაშლა</button><button id="close">დახურვა</button>
